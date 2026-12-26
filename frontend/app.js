@@ -34,7 +34,11 @@ const money = (n) => '¥' + Number(n || 0).toLocaleString('zh-CN', { minimumFrac
 
 async function api(path, opts = {}) {
   const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
-  if (STATE.token) headers.Authorization = 'Bearer ' + STATE.token;
+  // 同时发送标准 Authorization 与自定义 X-Auth-Token，兼容会覆盖 Authorization 的发布网关
+  if (STATE.token) {
+    headers.Authorization = 'Bearer ' + STATE.token;
+    headers['X-Auth-Token'] = STATE.token;
+  }
   const res = await fetch(path, { ...opts, headers });
   if (res.status === 401 && !path.includes('/auth/login')) {
     logout(true);

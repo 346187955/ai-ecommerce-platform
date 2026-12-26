@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Callable
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -43,14 +43,31 @@ def decode_token(token: str) -> dict:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="无效的访问令牌")
 
 
-def get_current_user(
+def extract_token(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+) -> str | None:
+    """兼容标准 Authorization 头、自定义 X-Auth-Token 头与 Cookie。
+
+    部分反向代理/发布网关会覆盖 Authorization 头，使用自定义头可绕过该限制。
+    """
+    custom = request.headers.get("X-Auth-Token")
+    if custom:
+        return custom.removeprefix("Bearer ").strip()
+    cookie = request.cookies.get("aiec_token")
+    if cookie:
+        return cookie.strip()
+    return credentials.credentials if credentials else None
+
+
+def get_current_user(
+    token: str | None = Depends(extract_token),
     db: Session = Depends(get_db),
 ) -> models.User:
     """解析 JWT 并返回当前用户。"""
-    if credentials is None:
+    if not token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="请先登录")
-    payload = decode_token(credentials.credentials)
+    payload = decode_token(token)
     user = db.get(models.User, int(payload["sub"]))
     if user is None or user.status != "active":
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="账号不存在或已禁用")
