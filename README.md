@@ -2,6 +2,14 @@
 
 依据「后端开发工程师（电商方向）」岗位要求实现的完整可运行项目：FastAPI + SQLAlchemy + MySQL 8 / SQLite + Redis（自动降级）+ 异步任务与定时调度 + AI 大模型/生图/多模态/自动化工作流 + 淘宝/天猫/抖音/拼多多渠道适配 + RBAC + 数据看板 + 运营中台与商城前台。
 
+## 在线演示
+
+无需安装环境，直接打开：**https://ai-ecommerce-demo.app.workbuddy.host/?sharecode=GVIK44XPME**
+
+使用 `admin / Admin@123456` 登录，即可体验数据看板、商品/订单/店铺管理、AI 工作台（文案/生图/一键上架）、多渠道同步与商城前台；登录页可一键切换 `operator`、`analyst`、`viewer` 账号验证 RBAC 权限差异。
+
+![AI 电商平台项目简介](docs/project-intro.png)
+
 ## 快速启动（本地零配置）
 
 ```bash
@@ -66,8 +74,10 @@ ai-ecommerce/
 │       ├── channels/adapters.py# 淘宝/天猫/抖音/拼多多适配器
 │       ├── routers/            # 认证、用户、店铺、商品、订单、分析、AI、渠道、任务
 │       └── main.py             # FastAPI 入口与静态站点挂载
-└── frontend/
-    ├── index.html styles.css app.js   # 运营中台 + 商城前台（无构建依赖）
+├── frontend/
+│   └── index.html styles.css app.js   # 运营中台 + 商城前台（无构建依赖）
+└── docs/
+    └── project-intro.png              # 一页式项目简介图（可直接发给 HR）
 ```
 
 ## 接入真实 AI 与开放平台
